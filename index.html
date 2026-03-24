@@ -1,0 +1,543 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.wrap{padding:1.25rem 0;max-width:720px}
+
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;gap:1rem;flex-wrap:wrap}
+.topbar h2{font-size:17px;font-weight:500;color:var(--color-text-primary)}
+.topbar p{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+
+.stone-panel{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:10px 16px;border:0.5px solid var(--color-border-tertiary)}
+.stone-row{display:flex;align-items:center;gap:10px}
+.stone-num{font-size:24px;font-weight:500;color:var(--color-text-primary)}
+.stone-lbl{font-size:11px;color:var(--color-text-secondary)}
+.gems-row{display:flex;gap:6px;margin-top:8px}
+.gem{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:center;font-size:13px;transition:all 0.4s;position:relative;overflow:hidden}
+.gem.lit{border-width:2px;animation:gemglow 2s ease-in-out infinite}
+@keyframes gemglow{0%,100%{box-shadow:0 0 6px 2px currentColor,inset 0 0 6px rgba(255,255,255,0.4)}50%{box-shadow:0 0 14px 4px currentColor,inset 0 0 10px rgba(255,255,255,0.6)}}
+.gem.earth{color:#5AAA2A}.gem.sun{color:#F0B800}.gem.water{color:#378ADD}.gem.fire{color:#E24B4A}
+.gem.earth.lit{background:radial-gradient(circle,#c8f090,#5AAA2A);border-color:#3B8B11}
+.gem.sun.lit{background:radial-gradient(circle,#fff4a0,#F0B800);border-color:#BA7517}
+.gem.water.lit{background:radial-gradient(circle,#a8d8ff,#378ADD);border-color:#185FA5}
+.gem.fire.lit{background:radial-gradient(circle,#ffb0a0,#E24B4A);border-color:#A32D2D}
+.gem-lbl{font-size:9px;color:var(--color-text-secondary);text-align:center;margin-top:3px;line-height:1.2}
+.gem-wrap{display:flex;flex-direction:column;align-items:center}
+
+.tabs{display:flex;gap:8px;margin-bottom:1.25rem;flex-wrap:wrap}
+.tab{width:158px;border:1px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-primary);cursor:pointer;overflow:hidden;transition:border 0.15s;text-align:left;padding:0}
+.tab.active{border-color:#378ADD;border-width:2px}
+.tab-cover{width:100%;height:96px;background:var(--color-background-secondary);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.tab-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.tab-cover .cover-fallback{display:none;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;font-size:11px;color:var(--color-text-secondary);text-align:center;padding:8px}
+.tab-cover img.error + .cover-fallback, .tab-cover img[data-err] + .cover-fallback{display:flex}
+.tab-foot{padding:7px 9px 9px}
+.tab-num{font-size:10px;color:var(--color-text-secondary)}
+.tab-name{font-size:11px;font-weight:500;color:var(--color-text-primary);line-height:1.3;margin-top:1px}
+.tab-prog{height:3px;border-radius:2px;margin-top:5px;background:var(--color-background-secondary);overflow:hidden}
+.tab-fill{height:100%;border-radius:2px;transition:width 0.4s}
+.tab-done{font-size:10px;color:var(--color-text-secondary);margin-top:3px}
+
+.main{display:flex;gap:1.25rem;margin-bottom:1.25rem;background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:1.25rem;align-items:flex-start}
+.dragon-col{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:6px;width:140px}
+.dragon-lbl{font-size:12px;color:var(--color-text-secondary);text-align:center}
+.info-col{flex:1;min-width:0}
+.d-title{font-size:16px;font-weight:500;color:var(--color-text-primary);margin-bottom:3px}
+.d-sub{font-size:13px;color:var(--color-text-secondary);margin-bottom:10px;line-height:1.4}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;margin-bottom:10px;border:0.5px solid}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.bar-lbl{font-size:12px;color:var(--color-text-secondary);min-width:88px}
+.bar-track{flex:1;height:5px;background:var(--color-background-primary);border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;transition:width 0.5s}
+.bar-pct{font-size:12px;color:var(--color-text-secondary);min-width:32px;text-align:right}
+.unlock{font-size:13px;color:var(--color-text-secondary);line-height:1.5;margin-top:8px;padding:8px 10px;border-radius:var(--border-radius-md);background:var(--color-background-primary);border-left:2px solid #378ADD}
+
+.ch-section h3{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:10px}
+.ch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-bottom:1rem}
+.ch-btn{aspect-ratio:1;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;gap:1px;transition:all 0.12s}
+.ch-btn:hover{background:var(--color-background-secondary)}
+.ch-icon{font-size:13px;line-height:1}
+.ch-num{font-size:10px;color:var(--color-text-secondary)}
+
+.quiz-box{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:1rem;border-left:3px solid #378ADD}
+.quiz-box h4{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px}
+.quiz-q{font-size:13px;color:var(--color-text-primary);margin-bottom:10px;line-height:1.5}
+.quiz-opts{display:flex;flex-direction:column;gap:5px}
+.opt{padding:7px 12px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);font-size:13px;text-align:left;cursor:pointer;transition:all 0.12s}
+.opt:hover:not(:disabled){background:var(--color-background-secondary)}
+.opt.correct{background:#EAF3DE;border-color:#639922;color:#27500A}
+.opt.wrong{background:#FCEBEB;border-color:#E24B4A;color:#791F1F}
+
+.act-btn{width:100%;padding:11px;border-radius:var(--border-radius-md);font-size:14px;cursor:pointer;transition:all 0.15s;border:0.5px solid;margin-bottom:0.5rem;font-family:var(--font-sans)}
+
+.unlock-banner{display:none;text-align:center;padding:1rem;border-radius:var(--border-radius-lg);margin-bottom:1rem;border:0.5px solid}
+.unlock-banner h3{font-size:16px;font-weight:500;margin-bottom:4px}
+.unlock-banner p{font-size:13px}
+
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);padding:9px 20px;border-radius:var(--border-radius-lg);font-size:13px;opacity:0;transition:opacity 0.25s;pointer-events:none;z-index:999;white-space:nowrap;max-width:90vw}
+.toast.show{opacity:1}
+</style>
+
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <h2>Dragon Masters — Reading Tracker</h2>
+      <p>Complete chapters to hatch your dragon and power up the Dragon Stone!</p>
+    </div>
+    <div class="stone-panel">
+      <div class="stone-row">
+        <div>
+          <div style="font-size:11px;color:var(--color-text-secondary)">Dragon Stone Power</div>
+          <div style="display:flex;align-items:baseline;gap:5px">
+            <div class="stone-num" id="stoneNum">0</div>
+            <div style="font-size:13px;color:var(--color-text-secondary)">stones</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:8px">
+        <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:5px">Dragon Gems — light up by finishing each book:</div>
+        <div class="gems-row">
+          <div class="gem-wrap"><div class="gem earth" id="gem1">🌱</div><div class="gem-lbl">Earth<br>Worm</div></div>
+          <div class="gem-wrap"><div class="gem sun" id="gem2">☀</div><div class="gem-lbl">Sun<br>Kepri</div></div>
+          <div class="gem-wrap"><div class="gem water" id="gem3">💧</div><div class="gem-lbl">Water<br>Shu</div></div>
+          <div class="gem-wrap"><div class="gem fire" id="gem4">🔥</div><div class="gem-lbl">Fire<br>Vulcan</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="unlock-banner" id="allDoneBanner">
+    <h3>🐉 All 4 Dragon Gems Lit! You are a true Dragon Master! 🐉</h3>
+    <p>All dragons evolved. All Dragon Stone gems powered up. Amazing reading!</p>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="main">
+    <div class="dragon-col">
+      <svg id="dragonSvg" width="130" height="148" viewBox="0 0 130 148"></svg>
+      <div class="dragon-lbl" id="dragonLbl">Dragon Egg</div>
+    </div>
+    <div class="info-col">
+      <div class="d-title" id="dTitle">???</div>
+      <div class="d-sub" id="dSub"></div>
+      <span class="pill" id="stagePill"></span>
+      <div class="bar-row">
+        <span class="bar-lbl">Book Progress</span>
+        <div class="bar-track"><div class="bar-fill" id="progBar" style="width:0%"></div></div>
+        <span class="bar-pct" id="progPct">0%</span>
+      </div>
+      <div class="bar-row">
+        <span class="bar-lbl">Dragon Power</span>
+        <div class="bar-track"><div class="bar-fill" id="powerBar" style="width:0%"></div></div>
+        <span class="bar-pct" id="powerPct">0%</span>
+      </div>
+      <div class="unlock" id="unlockMsg"></div>
+    </div>
+  </div>
+
+  <div class="ch-section">
+    <h3 id="chTitle">Chapters</h3>
+    <div class="ch-grid" id="chGrid"></div>
+  </div>
+
+  <div id="quizBox" style="display:none" class="quiz-box">
+    <h4>Chapter check-in — answer to earn extra Dragon Stone Power!</h4>
+    <div class="quiz-q" id="quizQ"></div>
+    <div class="quiz-opts" id="quizOpts"></div>
+  </div>
+
+  <button class="act-btn" id="actBtn" disabled>Select a chapter to mark complete</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const ISBNs = {1:'9780545646239', 2:'9780545646262', 3:'9780545646291', 4:'9780545646314'};
+
+const BOOKS = [
+  {id:1,num:'Book 1',title:'Rise of the Earth Dragon',dragon:'Worm',type:'Earth Dragon',chapters:13,
+   main:'#7A5230',glow:'#5AAA2A',eye:'#3B8B11',light:'#D4A96A',
+   pill:{bg:'#EAF3DE',border:'#639922',text:'#27500A'},bar:'#5AAA2A',
+   desc:'Brown scales, green eyes, snake-like body — no legs',
+   power:'Mind control — moves things with his mind, glows green',
+   quizzes:[
+    {ch:1,q:'What is Drake doing when the king\'s soldier finds him?',opts:['Sleeping','Digging onions','Reading a map','Playing outside'],ans:1},
+    {ch:3,q:'What does Drake name his dragon?',opts:['Terra','Slither','Worm','Spike'],ans:2},
+    {ch:5,q:'What special power does Worm have?',opts:['Breathes fire','Flies super fast','Moves things with his mind','Turns invisible'],ans:2},
+    {ch:7,q:'Who is the villain using dark magic?',opts:['Griffith','King Roland','Maldred','Bo'],ans:2},
+    {ch:13,q:'What happens at the end of Book 1?',opts:['Drake goes home','Worm flies for the first time','Maldred is defeated','The king rewards Drake'],ans:2},
+   ]},
+  {id:2,num:'Book 2',title:'Saving the Sun Dragon',dragon:'Kepri',type:'Sun Dragon',chapters:10,
+   main:'#D4C870',glow:'#F0B800',eye:'#9A7800',light:'#FFF8D0',
+   pill:{bg:'#FAEEDA',border:'#BA7517',text:'#633806'},bar:'#EF9F27',
+   desc:'White & gold scales, feathered wings — angelic',
+   power:'Shoots beams of sunlight — glows golden',
+   quizzes:[
+    {ch:1,q:'What is wrong with Kepri at the start?',opts:['She is lost','She is angry','She has fallen ill','She refuses to train'],ans:2},
+    {ch:2,q:'What caused Kepri to fall from the sky?',opts:['She was tired','Dark magic made her sick','She was attacked','She wanted to rest'],ans:1},
+    {ch:5,q:'Where do the Dragon Masters go to find the cure?',opts:['A forest','The mountains','Near the pyramids','The sea'],ans:2},
+    {ch:8,q:'Who is Heru?',opts:['A villain','A boy with a Moon Dragon named Wati','Ana\'s brother','The king\'s guard'],ans:1},
+    {ch:10,q:'What mystery does Griffith hint at the end?',opts:['Drake\'s past','Something is wrong with the Dragon Stone','Ana must go home','A new villain appeared'],ans:1},
+   ]},
+  {id:3,num:'Book 3',title:'Secret of the Water Dragon',dragon:'Shu',type:'Water Dragon',chapters:11,
+   main:'#2E7BB8',glow:'#60B8F0',eye:'#FFFFFF',light:'#A8D4F5',
+   pill:{bg:'#E6F1FB',border:'#185FA5',text:'#0C447C'},bar:'#378ADD',
+   desc:'Blue shimmering scales, eastern dragon — no wings, flies by magic',
+   power:'Water jets, can cure dark-magic spells',
+   quizzes:[
+    {ch:1,q:'How does Shu fly with no wings?',opts:['She breathes fire to launch','By magic','She jumps very high','She glides on wind'],ans:1},
+    {ch:3,q:'Who is behind making Bo act strangely?',opts:['The king','Maldred the evil wizard','Bo\'s father','Griffith'],ans:1},
+    {ch:6,q:'How do Drake and Bo escape the locked room?',opts:['Worm teleports them','Shu sprays water to open the door','They break a window','Bo uses magic'],ans:1},
+    {ch:9,q:'When Shu speaks to Bo, what does it show?',opts:['Shu is angry','They want to leave','They have formed a true bond','Bo is now a wizard'],ans:2},
+    {ch:11,q:'What lesson does Drake learn from Bo?',opts:['How to fly a dragon','Trust your friends even when things look bad','How to use the Dragon Stone','Shu is the most powerful'],ans:1},
+   ]},
+  {id:4,num:'Book 4',title:'Power of the Fire Dragon',dragon:'Vulcan',type:'Fire Dragon',chapters:10,
+   main:'#C0392B',glow:'#FF6040',eye:'#FFD000',light:'#F5A090',
+   pill:{bg:'#FCEBEB',border:'#A32D2D',text:'#501313'},bar:'#E24B4A',
+   desc:'Red scales, four legs and big wings — classic western dragon',
+   power:'Twin streams of fire — blazing hot',
+   quizzes:[
+    {ch:1,q:'What does Vulcan do to show off at target practice?',opts:['Creates a rainbow','Shoots a water jet','Shoots two streams of fire','Teleports the target'],ans:2},
+    {ch:4,q:'How is Vulcan different from Shu?',opts:['Vulcan is blue','Vulcan has four legs and big wings — Shu has no wings','Vulcan is smaller','They look the same'],ans:1},
+    {ch:5,q:'What trait do Rori and Vulcan share?',opts:['Both are calm','Both are impulsive and brave','Both love water','Both are tiny'],ans:1},
+    {ch:7,q:'Who goes to find the first gem?',opts:['Ana and Kepri','Rori and Vulcan','Drake, Worm, Bo and Shu','Griffith alone'],ans:2},
+    {ch:10,q:'Why is Rori the perfect Dragon Master for Vulcan?',opts:['She is calmest','They share the same fierce, brave spirit','She knows most magic','She trained longest'],ans:1},
+   ]},
+];
+
+const STAGES=[
+  {pct:0,  label:'Dragon Egg',    msg:'Your dragon sleeps inside the egg. Start reading!'},
+  {pct:8,  label:'Cracking...',   msg:'A crack appears! Your dragon feels your reading!'},
+  {pct:25, label:'Peeking Out',   msg:'A tiny head pokes out! Keep going!'},
+  {pct:46, label:'Half Hatched',  msg:'Halfway! The dragon is breaking free!'},
+  {pct:62, label:'Baby Dragon',   msg:'Your dragon has hatched! Still growing...'},
+  {pct:78, label:'Young Dragon',  msg:'Growing stronger with every chapter!'},
+  {pct:92, label:'Mighty Dragon', msg:'Almost fully evolved — just a bit more!'},
+  {pct:100,label:'Legend Dragon', msg:'FULLY EVOLVED! True Dragon Master! ⚡'},
+];
+
+// Dragon Stone thresholds for gem unlock per book (chapters*15)
+// Book 1: 13ch = 195pts, Book 2: 10ch=150, Book 3: 11ch=165, Book 4: 10ch=150
+
+let state;
+try{state=JSON.parse(localStorage.getItem('dm4')||'null')||{cur:1,done:{},sel:null,qa:{},bonus:{}};}
+catch(e){state={cur:1,done:{},sel:null,qa:{},bonus:{}};}
+function save(){try{localStorage.setItem('dm4',JSON.stringify(state));}catch(e){}}
+let activeQuiz=null;
+
+function bookDone(id){return state.done[id]||[];}
+function totalCh(){return Object.values(state.done).reduce((s,a)=>s+a.length,0);}
+function stonePoints(){
+  let pts=totalCh()*15;
+  Object.keys(state.bonus).forEach(k=>{pts+=state.bonus[k]*5;});
+  BOOKS.forEach(b=>{if(bookDone(b.id).length>=b.chapters)pts+=50;});
+  return pts;
+}
+function getStage(pct){let s=STAGES[0];for(const x of STAGES){if(pct>=x.pct)s=x;}return s;}
+function isBookComplete(id){const b=BOOKS.find(x=>x.id===id);return bookDone(id).length>=b.chapters;}
+
+function renderGems(){
+  BOOKS.forEach(b=>{
+    const gem=document.getElementById('gem'+b.id);
+    if(isBookComplete(b.id)){
+      if(!gem.classList.contains('lit'))gem.classList.add('lit');
+    } else {
+      gem.classList.remove('lit');
+    }
+  });
+  const allDone=BOOKS.every(b=>isBookComplete(b.id));
+  const banner=document.getElementById('allDoneBanner');
+  if(allDone){
+    banner.style.display='block';
+    banner.style.background='linear-gradient(135deg,#EAF3DE,#FAEEDA,#E6F1FB,#FCEBEB)';
+    banner.style.borderColor='#F0B800';
+  }
+}
+
+function makeCoverImg(book){
+  const isbn=ISBNs[book.id];
+  const url=`https://covers.openlibrary.org/b/isbn/${isbn}-M.jpg`;
+  return `<img src="${url}" alt="${book.title}" style="width:100%;height:100%;object-fit:cover;display:block"
+    onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <div class="cover-fallback" style="display:none;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;padding:8px;background:${book.main}20">
+      <div style="font-size:22px;margin-bottom:4px">${book.id===1?'🌿':book.id===2?'☀':book.id===3?'💧':'🔥'}</div>
+      <div style="font-size:10px;font-weight:500;color:${book.main};text-align:center;line-height:1.3">${book.title}</div>
+    </div>`;
+}
+
+function renderTabs(){
+  document.getElementById('tabs').innerHTML=BOOKS.map(b=>{
+    const d=bookDone(b.id),p=d.length===0?0:Math.round((d.length/b.chapters)*100);
+    const complete=d.length>=b.chapters;
+    return `<button class="tab${b.id===state.cur?' active':''}" onclick="selBook(${b.id})">
+      <div class="tab-cover">${makeCoverImg(b)}</div>
+      <div class="tab-foot">
+        <div class="tab-num">${b.num}</div>
+        <div class="tab-name">${b.title}</div>
+        <div class="tab-prog"><div class="tab-fill" style="width:${p}%;background:${b.bar}"></div></div>
+        <div class="tab-done">${complete?'✓ Complete!':d.length+'/'+b.chapters+' chapters'}</div>
+      </div>
+    </button>`;
+  }).join('');
+}
+
+function drawDragon(book,pct){
+  const c=book.main,g=book.glow,e=book.eye;
+  if(pct===0) return `
+    <ellipse cx="65" cy="82" rx="52" ry="58" fill="${c}" opacity="0.2"/>
+    <ellipse cx="65" cy="82" rx="40" ry="46" fill="${c}" opacity="0.16"/>
+    <ellipse cx="65" cy="82" rx="28" ry="34" fill="${c}" opacity="0.12"/>
+    <ellipse cx="50" cy="68" rx="11" ry="14" fill="${g}" opacity="0.08"/>
+    <ellipse cx="82" cy="74" rx="8" ry="10" fill="${g}" opacity="0.06"/>`;
+
+  if(book.id===1){// WORM brown snake
+    const cracked=pct>0&&pct<25;
+    if(cracked) return `
+      <ellipse cx="65" cy="88" rx="44" ry="48" fill="${c}" opacity="0.25"/>
+      <path d="M47 54 Q65 34 83 54" fill="none" stroke="${g}" stroke-width="1.5" opacity="0.5"/>
+      <ellipse cx="65" cy="60" rx="20" ry="18" fill="${c}"/>
+      <circle cx="56" cy="55" r="5.5" fill="${e}"/><circle cx="56" cy="55" r="2" fill="white"/>
+      <circle cx="74" cy="55" r="5.5" fill="${e}"/><circle cx="74" cy="55" r="2" fill="white"/>
+      <path d="M59 68 Q65 73 71 68" fill="none" stroke="${g}" stroke-width="1.5"/>`;
+    if(pct<62) return `
+      <path d="M90 144 Q104 108 76 84 Q50 60 54 30" fill="none" stroke="${c}" stroke-width="19" stroke-linecap="round"/>
+      <circle cx="54" cy="28" r="21" fill="${c}"/>
+      <circle cx="45" cy="22" r="6.5" fill="${e}"/><circle cx="45" cy="22" r="2.5" fill="white"/>
+      <circle cx="63" cy="22" r="6.5" fill="${e}"/><circle cx="63" cy="22" r="2.5" fill="white"/>
+      <path d="M47 36 Q54 42 61 36" fill="none" stroke="${g}" stroke-width="1.8"/>
+      <path d="M44 11 L37 0 L50 9" fill="${c}"/>
+      <path d="M64 11 L71 0 L57 9" fill="${c}"/>`;
+    return `
+      <path d="M100 148 Q116 112 90 88 Q68 66 80 42 Q88 18 64 12 Q42 6 40 30 Q38 54 18 74 Q2 90 12 118" fill="none" stroke="${c}" stroke-width="21" stroke-linecap="round"/>
+      <circle cx="65" cy="13" r="22" fill="${c}"/>
+      <circle cx="54" cy="6" r="7.5" fill="${e}"/><circle cx="54" cy="6" r="3" fill="white"/>
+      <circle cx="76" cy="6" r="7.5" fill="${e}"/><circle cx="76" cy="6" r="3" fill="white"/>
+      <path d="M56 22 Q65 28 74 22" fill="none" stroke="${g}" stroke-width="2.5"/>
+      <path d="M54 -2 L46 -14 L58 -2" fill="${c}"/>
+      <path d="M76 -2 L84 -14 L72 -2" fill="${c}"/>
+      <ellipse cx="65" cy="13" rx="22" ry="22" fill="none" stroke="${g}" stroke-width="0.8" opacity="0.4"/>`;
+  }
+
+  if(book.id===2){// KEPRI white/gold feathered
+    if(pct<25) return `
+      <ellipse cx="65" cy="92" rx="40" ry="48" fill="${c}" opacity="0.38"/>
+      <circle cx="65" cy="68" r="20" fill="${c}" opacity="0.45"/>
+      <text x="65" y="76" text-anchor="middle" font-size="22" fill="${g}" opacity="0.4" font-family="sans-serif">☀</text>`;
+    if(pct<62) return `
+      <path d="M20 62 Q6 36 22 18 Q38 30 40 56 Z" fill="${c}"/>
+      <path d="M110 62 Q124 36 108 18 Q92 30 90 56 Z" fill="${c}"/>
+      <ellipse cx="65" cy="86" rx="34" ry="42" fill="${c}"/>
+      <ellipse cx="65" cy="52" rx="22" ry="20" fill="${c}"/>
+      <circle cx="56" cy="47" r="6" fill="${e}"/><circle cx="56" cy="47" r="2.5" fill="${c}"/>
+      <circle cx="74" cy="47" r="6" fill="${e}"/><circle cx="74" cy="47" r="2.5" fill="${c}"/>
+      <circle cx="65" cy="70" r="9" fill="${g}" opacity="0.15"/>`;
+    return `
+      <path d="M10 70 Q-6 36 13 12 Q32 26 34 56 Z" fill="${c}"/>
+      <path d="M120 70 Q136 36 117 12 Q98 26 96 56 Z" fill="${c}"/>
+      <path d="M18 90 Q4 60 18 40 Q34 52 36 76 Z" fill="${c}" opacity="0.78"/>
+      <path d="M112 90 Q126 60 112 40 Q96 52 94 76 Z" fill="${c}" opacity="0.78"/>
+      <ellipse cx="65" cy="98" rx="32" ry="38" fill="${c}"/>
+      <ellipse cx="65" cy="52" rx="24" ry="22" fill="${c}"/>
+      <circle cx="56" cy="46" r="7" fill="${e}"/><circle cx="56" cy="46" r="3" fill="${c}"/>
+      <circle cx="74" cy="46" r="7" fill="${e}"/><circle cx="74" cy="46" r="3" fill="${c}"/>
+      <path d="M58 64 Q65 70 72 64" fill="none" stroke="${g}" stroke-width="2"/>
+      <circle cx="65" cy="78" r="14" fill="${g}" opacity="0.15"/>
+      <path d="M55 36 L48 20 L59 34" fill="${g}"/>
+      <path d="M75 36 L82 20 L71 34" fill="${g}"/>`;
+  }
+
+  if(book.id===3){// SHU blue eastern no wings
+    if(pct<25) return `
+      <path d="M26 126 Q14 98 26 72 Q46 50 65 46 Q84 50 104 72 Q116 98 104 126" fill="${c}" opacity="0.35"/>
+      <circle cx="65" cy="42" r="17" fill="${c}" opacity="0.42"/>`;
+    if(pct<62) return `
+      <path d="M20 140 Q8 106 22 78 Q44 54 65 48 Q86 54 108 78 Q122 106 110 140" fill="${c}" stroke="${g}" stroke-width="0.5"/>
+      <ellipse cx="65" cy="44" rx="22" ry="20" fill="${c}"/>
+      <circle cx="56" cy="39" r="5.5" fill="${e}"/><circle cx="74" cy="39" r="5.5" fill="${e}"/>
+      <circle cx="56" cy="39" r="2.3" fill="${c}"/><circle cx="74" cy="39" r="2.3" fill="${c}"/>
+      <path d="M44 32 L36 18 L48 30" fill="${c}"/>
+      <path d="M86 32 L94 18 L82 30" fill="${c}"/>`;
+    return `
+      <path d="M16 148 Q2 112 16 82 Q40 54 65 46 Q90 54 114 82 Q128 112 114 148" fill="${c}" stroke="${g}" stroke-width="1"/>
+      <ellipse cx="65" cy="42" rx="26" ry="24" fill="${c}"/>
+      <circle cx="54" cy="36" r="7" fill="${e}"/><circle cx="76" cy="36" r="7" fill="${e}"/>
+      <circle cx="54" cy="36" r="3" fill="${c}"/><circle cx="76" cy="36" r="3" fill="${c}"/>
+      <path d="M57 56 Q65 63 73 56" fill="none" stroke="${g}" stroke-width="2"/>
+      <path d="M40 30 L30 12 L44 28" fill="${c}"/>
+      <path d="M90 30 L100 12 L86 28" fill="${c}"/>
+      <path d="M16 96 Q4 86 6 74 Q16 80 18 94 Z" fill="${c}" opacity="0.7"/>
+      <path d="M114 96 Q126 86 124 74 Q114 80 112 94 Z" fill="${c}" opacity="0.7"/>
+      <path d="M65 118 Q52 132 58 146 Q65 136 72 146 Q78 132 65 118" fill="${c}" opacity="0.78"/>
+      <ellipse cx="65" cy="42" rx="26" ry="24" fill="none" stroke="${g}" stroke-width="0.8" opacity="0.38"/>`;
+  }
+
+  if(book.id===4){// VULCAN red 4-legged winged
+    if(pct<25) return `
+      <polygon points="65,18 44,56 86,56" fill="${c}" opacity="0.45"/>
+      <ellipse cx="65" cy="94" rx="34" ry="42" fill="${c}" opacity="0.35"/>`;
+    if(pct<62) return `
+      <path d="M22 66 Q8 40 22 22 Q38 34 40 60 Z" fill="${c}" opacity="0.82"/>
+      <path d="M108 66 Q122 40 108 22 Q92 34 90 60 Z" fill="${c}" opacity="0.82"/>
+      <ellipse cx="65" cy="96" rx="36" ry="44" fill="${c}"/>
+      <ellipse cx="65" cy="54" rx="22" ry="20" fill="${c}"/>
+      <circle cx="56" cy="49" r="6" fill="${e}"/><circle cx="74" cy="49" r="6" fill="${e}"/>
+      <circle cx="56" cy="49" r="2.6" fill="${c}"/><circle cx="74" cy="49" r="2.6" fill="${c}"/>
+      <path d="M28 102 Q16 92 18 82 Q26 87 28 100 Z" fill="${c}"/>
+      <path d="M102 102 Q114 92 112 82 Q104 87 102 100 Z" fill="${c}"/>
+      <path d="M40 124 Q27 114 29 104 Q38 109 40 122 Z" fill="${c}"/>
+      <path d="M90 124 Q103 114 101 104 Q92 109 90 122 Z" fill="${c}"/>`;
+    return `
+      <path d="M10 80 Q-4 46 13 22 Q30 38 34 66 Z" fill="${c}"/>
+      <path d="M120 80 Q134 46 117 22 Q100 38 96 66 Z" fill="${c}"/>
+      <path d="M18 102 Q4 72 18 52 Q33 65 35 90 Z" fill="${c}" opacity="0.82"/>
+      <path d="M112 102 Q126 72 112 52 Q97 65 95 90 Z" fill="${c}" opacity="0.82"/>
+      <ellipse cx="65" cy="104" rx="38" ry="44" fill="${c}"/>
+      <ellipse cx="65" cy="54" rx="24" ry="22" fill="${c}"/>
+      <circle cx="54" cy="48" r="7" fill="${e}"/><circle cx="76" cy="48" r="7" fill="${e}"/>
+      <circle cx="54" cy="48" r="3" fill="${c}"/><circle cx="76" cy="48" r="3" fill="${c}"/>
+      <path d="M57 66 Q65 73 73 66" fill="none" stroke="${g}" stroke-width="2.5"/>
+      <path d="M53 38 L44 20 L57 36" fill="${c}"/>
+      <path d="M77 38 L86 20 L73 36" fill="${c}"/>
+      <path d="M26 112 Q13 102 15 92 Q24 97 26 110 Z" fill="${c}"/>
+      <path d="M104 112 Q117 102 115 92 Q106 97 104 110 Z" fill="${c}"/>
+      <path d="M40 134 Q26 124 28 114 Q38 119 40 132 Z" fill="${c}"/>
+      <path d="M90 134 Q104 124 102 114 Q92 119 90 132 Z" fill="${c}"/>
+      <path d="M65 132 Q54 146 60 150 Q65 142 70 150 Q76 146 65 132" fill="${c}" opacity="0.82"/>
+      <ellipse cx="65" cy="54" rx="24" ry="22" fill="none" stroke="${g}" stroke-width="0.8" opacity="0.4"/>
+      <circle cx="54" cy="48" r="2.2" fill="white" opacity="0.55"/>
+      <circle cx="76" cy="48" r="2.2" fill="white" opacity="0.55"/>`;
+  }
+  return '';
+}
+
+function renderQuiz(book){
+  const box=document.getElementById('quizBox');
+  if(!activeQuiz||!state.sel||bookDone(book.id).includes(state.sel)){box.style.display='none';return;}
+  box.style.display='block';
+  document.getElementById('quizQ').textContent=activeQuiz.q;
+  const key=`${book.id}-${activeQuiz.ch}`;
+  const answered=state.qa[key];
+  document.getElementById('quizOpts').innerHTML=activeQuiz.opts.map((o,i)=>{
+    let cls='';
+    if(answered!==undefined)cls=i===activeQuiz.ans?'correct':(i===answered&&i!==activeQuiz.ans?'wrong':'');
+    return `<button class="opt" onclick="ansQ(${i})" ${answered!==undefined?'disabled':''}>${o}</button>`;
+  }).join('');
+}
+
+function render(){
+  const book=BOOKS.find(b=>b.id===state.cur);
+  const done=bookDone(book.id);
+  const pct=done.length===0?0:Math.round((done.length/book.chapters)*100);
+  const stage=getStage(pct);
+
+  document.getElementById('stoneNum').textContent=stonePoints();
+  renderGems();
+  renderTabs();
+
+  document.getElementById('dragonSvg').innerHTML=drawDragon(book,pct);
+  document.getElementById('dragonLbl').textContent=pct>=100?book.dragon+' — '+book.type:(pct>=62?'Young '+book.type:'Dragon Egg');
+  document.getElementById('dTitle').textContent=pct>=100?book.dragon+' the '+book.type:(pct>=25?'Hatching '+book.type:'Dragon Egg');
+  document.getElementById('dSub').textContent=pct>=100?book.desc:(pct>=1?'Hatching... read more to evolve!':book.desc);
+
+  const pill=document.getElementById('stagePill');
+  pill.textContent=stage.label;
+  pill.style.background=book.pill.bg;pill.style.borderColor=book.pill.border;pill.style.color=book.pill.text;
+
+  document.getElementById('progBar').style.cssText=`width:${pct}%;background:${book.bar}`;
+  document.getElementById('progPct').textContent=pct+'%';
+  const pp=Math.min(Math.round(pct*1.15),100);
+  document.getElementById('powerBar').style.cssText=`width:${pp}%;background:${book.glow}`;
+  document.getElementById('powerPct').textContent=pp+'%';
+  document.getElementById('unlockMsg').textContent=pct>=100?'⚡ '+book.power:stage.msg;
+
+  document.getElementById('chTitle').textContent=book.num+': '+book.title+' — Chapters';
+  document.getElementById('chGrid').innerHTML=Array.from({length:book.chapters},(_,i)=>{
+    const ch=i+1,isDone=done.includes(ch),isSel=state.sel===ch;
+    const bdr=isDone?`border-color:${book.bar};border-width:1.5px;background:${book.pill.bg}`:isSel?`border-color:${book.bar};border-width:1.5px`:'';
+    return `<button class="ch-btn" onclick="selCh(${ch})" style="${bdr}">
+      <span class="ch-icon" style="color:${isDone?book.bar:isSel?book.bar:'var(--color-text-secondary)'}">${isDone?'★':isSel?'◎':'○'}</span>
+      <span class="ch-num" style="color:${isDone?book.pill.text:'var(--color-text-secondary)'}">${ch}</span>
+    </button>`;
+  }).join('');
+
+  renderQuiz(book);
+
+  const btn=document.getElementById('actBtn');
+  if(!state.sel){
+    btn.textContent='Select a chapter to mark complete';btn.disabled=true;
+    btn.style.cssText='border-color:var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary)';
+  } else if(done.includes(state.sel)){
+    btn.textContent=`Chapter ${state.sel} already complete ✓`;btn.disabled=true;
+    btn.style.cssText='border-color:var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary)';
+  } else {
+    btn.textContent=`Mark Chapter ${state.sel} Complete — +15 Dragon Stone Power!`;btn.disabled=false;
+    btn.style.cssText=`border-color:${book.bar};background:${book.pill.bg};color:${book.pill.text}`;
+  }
+}
+
+function selBook(id){state.cur=id;state.sel=null;activeQuiz=null;save();render();}
+
+function selCh(ch){
+  const book=BOOKS.find(b=>b.id===state.cur);
+  if(bookDone(book.id).includes(ch))return;
+  state.sel=ch;
+  const q=book.quizzes.find(x=>x.ch===ch);
+  activeQuiz=(q&&state.qa[`${book.id}-${ch}`]===undefined)?q:null;
+  save();render();
+}
+
+function ansQ(idx){
+  if(!activeQuiz)return;
+  const book=BOOKS.find(b=>b.id===state.cur);
+  const key=`${book.id}-${activeQuiz.ch}`;
+  state.qa[key]=idx;
+  if(idx===activeQuiz.ans){
+    if(!state.bonus[key])state.bonus[key]=1;
+    showToast('Correct! ⭐ Bonus +5 Dragon Stone Power!');
+    setTimeout(()=>markDone(),700);
+  } else {
+    showToast('Not quite — but you can still mark it done!');
+  }
+  save();renderQuiz(BOOKS.find(b=>b.id===state.cur));
+  document.getElementById('actBtn').disabled=false;
+}
+
+document.getElementById('actBtn').onclick=function(){
+  if(!state.sel)return;
+  const book=BOOKS.find(b=>b.id===state.cur);
+  if(activeQuiz&&state.qa[`${book.id}-${activeQuiz.ch}`]===undefined){
+    showToast('Answer the question first!');return;
+  }
+  markDone();
+};
+
+function markDone(){
+  const book=BOOKS.find(b=>b.id===state.cur);
+  const done=bookDone(book.id);
+  if(!done.includes(state.sel)){
+    if(!state.done[book.id])state.done[book.id]=[];
+    state.done[book.id].push(state.sel);
+    const newLen=state.done[book.id].length;
+    const newPct=Math.round((newLen/book.chapters)*100);
+    const newStage=getStage(newPct);
+    if(newLen===book.chapters){
+      showToast(`🐉 ${book.dragon} fully evolved! Book complete! +50 bonus! Gem lit up!`);
+    } else {
+      showToast(`Ch.${state.sel} done! ${newStage.label} · +15 Dragon Stone Power`);
+    }
+  }
+  state.sel=null;activeQuiz=null;save();render();
+}
+
+function showToast(msg){
+  const book=BOOKS.find(b=>b.id===state.cur);
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.style.background=book.main;
+  t.style.color=book.light;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+render();
+</script>
